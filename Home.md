@@ -7,14 +7,14 @@ Sourceror contains a few separate components that work together.  Each component
 ## Components:
 
 Sourceror is made out of these components:
-* Main driver (`source-compiler`)
+* Main Driver (`source-compiler`)
 * IR (intermediate representation) (`ir`)
 * Wasmgen (`wasmgen`)
 * Backend-Wasm (`backend-wasm`)
 * Frontend
 * Project Standard Library (`projstd`)
 
-### Main driver
+### Main Driver
 
 This is the only crate that depends on `wasm-bindgen` (the crate that emits bindings between the Rust code (that has been compiled to WebAssembly) and JavaScript).  It has only one exported function (`compile()`), which transforms Source AST into a WebAssembly binary.  This component is called the driver because it invokes all the other components to compile the code.
 
