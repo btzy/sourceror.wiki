@@ -24,7 +24,7 @@ The main purpose of this crate is to define an intermediate representation of th
 
 Most optimisations also operate on the intermediate representation, and are part of this crate.
 
-### Wasmgen
+### [[Wasmgen|Wasmgen]]
 
 This crate provides an ergonomic interface for constructing a WebAssembly binary.  It mostly follows the binary format described in the [WebAssembly specification](https://webassembly.github.io/spec/core/binary/index.html).  It also provides an interface for encoding instructions into a byte sequence.  This crate is a general-purpose WebAssembly binary format encoder, and can be used on its own in other projects.
 
