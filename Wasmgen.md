@@ -91,4 +91,37 @@ Notes:
 1. Since each registered function is identified by its `FuncIdx`, multiple functions may be registered first, and only committed much later.
 2. During serialization, all registered functions must have already been committed; otherwise serialisation will panic.
 3. The same function can be committed multiple times.  Only the last commit will be serialized; all earlier commits will be discarded.
-4. A `call`/`call_indirect` instruction may call any function that has been registered (even though the function may have not been committed yet).  
+4. A `call`/`call_indirect` instruction may call any function that has been registered (even though the function may have not been committed yet).
+
+#### Future Extensions
+
+WebAssembly has well-defined validation rules [here](https://webassembly.github.io/spec/core/valid/index.html).  We might be able to design a different kind of `CodeBuilder` that knows the WebAssembly types of its locals and stack variables.  By (ab)using Rust's generic types and trait system, we might be able to validate the generated WebAssembly code at compilation time.
+
+### Imports
+
+WebAssembly modules may import functions, tables, memories, and globals from the host environment.  For our compiler, only function imports are used.  Function imports allow WebAssembly to call functions that are defined in the host environment (i.e. JavaScript).
+
+WebAssembly uses the same index space for function imports and normal functions declared in WebAssembly.  This means that the `FuncIdx` used to identify functions may refer to either an imported function or a normal function.  Specifically, the imported functions precede the normal functions (i.e. imported functions have smaller `FuncIdx` values than normal functions); i.e. if there are `n` imported functions and `m` normal functions, then indices `[0, n)` refer to imported functions, and indices `[n, m)` refer to normal functions.  For Wasmgen, it means that we must know the total number of imported functions before the first normal function may be registered (otherwise we can't give the normal function a definite `FuncIdx` value).
+
+We solve this problem by introducing a new `WasmImportBuilderModule` type that can be used to add imports before constructing the actual `WasmModule`.  Imports are fixed once the `WasmModule` is constructed.  This is an example where we import two functions (note that WebAssembly imports contain two-levelled names, i.e. the module name followed by the entity name within that module):
+
+```
+let mut wasm_builder: WasmImportBuilderModule = WasmModule::new_builder();
+let assert_failed_i32_func = wasm_builder.import_func(
+    "platform".to_string(),
+    "assert_fail".to_string(),
+    &FuncType::new(
+        Box::new([ValType::I32, ValType::I32, ValType::I32]),
+        Box::new([]),
+    ),
+);
+let test_failed_func = wasm_builder.import_func(
+    "platform".to_string(),
+    "test_fail".to_string(),
+    &FuncType::new(Box::new([]), Box::new([])),
+);
+let mut wasm_module: WasmModule = wasm_builder.build();
+/* ... Add normal functions and other stuff here, but you cannot add any imports now ... */
+```
+
+And now all is perfect &mdash; we have enforced the precedence constraint for imported functions at compilation time.
