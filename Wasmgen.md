@@ -93,7 +93,7 @@ Notes:
 3. The same function can be committed multiple times.  Only the last commit will be serialized; all earlier commits will be discarded.
 4. A `call`/`call_indirect` instruction may call any function that has been registered (even though the function may have not been committed yet).
 
-#### Future Extensions
+#### Possible Future Extensions
 
 WebAssembly has well-defined validation rules [here](https://webassembly.github.io/spec/core/valid/index.html).  We might be able to design a different kind of `CodeBuilder` that knows the WebAssembly types of its locals and stack variables.  By (ab)using Rust's generic types and trait system, we might be able to validate the generated WebAssembly code at compilation time.
 
